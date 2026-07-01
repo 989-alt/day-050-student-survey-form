@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학생 기초조사서 폼</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --primary:#2F80ED;
+    --primary-hover:#1C64D1;
+    --success:#2EA043;
+    --success-bg:#E5F5E8;
+    --warning:#946800;
+    --warning-bg:#FDF3D6;
+    --danger:#E5484D;
+    --danger-bg:#FFF1F1;
+    --bg:#F7F7F5;
+    --surface:#FFFFFF;
+    --sidebar:#FBFBFA;
+    --border:#E9E9E7;
+    --text:#1F2020;
+    --text-secondary:#787774;
+    --text-disabled:#B0AFAC;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    height:100vh;
+    overflow:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+  .app{
+    display:flex;
+    height:100vh;
+  }
+  .topbar{
+    position:fixed;
+    top:0; left:0; right:0;
+    height:56px;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    z-index:30;
+  }
+  .topbar h1{
+    font-size:18px;
+    font-weight:600;
+    margin:0;
+  }
+  .topbar-actions{
+    display:flex;
+    gap:8px;
+  }
+  .main-layout{
+    display:flex;
+    width:100%;
+    margin-top:56px;
+    height:calc(100vh - 56px);
+  }
+  .sidebar{
+    width:320px;
+    min-width:320px;
+    background:var(--sidebar);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+  }
+  .sidebar-header{
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    border-bottom:1px solid var(--border);
+  }
+  .search-input{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:var(--surface);
+    font-size:14px;
+    color:var(--text);
+  }
+  .search-input:focus{
+    outline:none;
+    border-color:var(--primary);
+    box-shadow:0 0 0 2px rgba(47,128,237,0.15);
+  }
+  .filter-tabs{
+    display:flex;
+    gap:6px;
+  }
+  .filter-tab{
+    flex:1;
+    padding:6px 8px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    font-size:12px;
+    color:var(--text-secondary);
+    cursor:pointer;
+    text-align:center;
+    transition:background-color 150ms ease, color 150ms ease;
+  }
+  .filter-tab.active{
+    background:var(--primary);
+    color:#fff;
+    border-color:var(--primary);
+  }
+  .student-list{
+    flex:1;
+    padding:8px;
+    overflow-y:auto;
+  }
+  .student-card{
+    padding:10px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    border-left:3px solid transparent;
+    transition:background-color 150ms ease;
+  }
+  .student-card:hover{
+    background:#F1F1EF;
+  }
+  .student-card.selected{
+    background:#EAF2FE;
+    border-left-color:var(--primary);
+  }
+  .student-card-info{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    min-width:0;
+  }
+  .student-card-name{
+    font-size:15px;
+    font-weight:500;
+    color:var(--text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .student-card-number{
+    font-size:12px;
+    color:var(--text-secondary);
+  }
+  .badge{
+    font-size:12px;
+    border-radius:12px;
+    padding:2px 8px;
+    white-space:nowrap;
+  }
+  .badge-complete{
+    background:var(--success-bg);
+    color:var(--success);
+  }
+  .badge-incomplete{
+    background:var(--warning-bg);
+    color:var(--warning);
+  }
+  .empty-list{
+    padding:24px 16px;
+    color:var(--text-secondary);
+    font-size:13px;
+    text-align:center;
+  }
+  .btn{
+    cursor:pointer;
+    border-radius:6px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:500;
+    border:1px solid transparent;
+    transition:background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .btn:focus-visible{
+    outline:2px solid var(--primary);
+    outline-offset:2px;
+  }
+  .btn-primary{
+    background:var(--primary);
+    color:#fff;
+  }
+  .btn-primary:hover{
+    background:var(--primary-hover);
+  }
+  .btn-secondary{
+    background:var(--surface);
+    border-color:var(--border);
+    color:var(--text);
+  }
+  .btn-secondary:hover{
+    background:#F1F1EF;
+  }
+  .btn-danger{
+    background:var(--surface);
+    border-color:#FFD9DA;
+    color:var(--danger);
+  }
+  .btn-danger:hover{
+    background:var(--danger-bg);
+  }
+  .btn-block{
+    width:100%;
+  }
+  .main-panel{
+    flex:1;
+    overflow-y:auto;
+    padding:24px;
+  }
+  .empty-state{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:8px;
+    color:var(--text-secondary);
+    text-align:center;
+  }
+  .empty-state svg{
+    width:48px;
+    height:48px;
+    color:var(--text-disabled);
+  }
+  .form-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .form-header-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .form-header h2{
+    font-size:20px;
+    margin:0;
+  }
+  .progress-track{
+    width:120px;
+    height:4px;
+    background:var(--border);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--primary);
+    border-radius:2px;
+    transition:width 200ms ease;
+  }
+  .form-actions{
+    display:flex;
+    gap:8px;
+  }
+  .section-card{
+    background:var(--surface);
+    border-radius:8px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.04);
+    border:1px solid var(--border);
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .section-card h3{
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 14px 0;
+  }
+  .field-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:14px;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .field.full{
+    grid-column:1 / -1;
+  }
+  .field label{
+    font-size:13px;
+    font-weight:500;
+    color:var(--text-secondary);
+  }
+  .field input, .field select, .field textarea{
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:var(--surface);
+    font-size:15px;
+    font-family:inherit;
+    color:var(--text);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--primary);
+    box-shadow:0 0 0 2px rgba(47,128,237,0.15);
+  }
+  .field input.field-error, .field select.field-error, .field textarea.field-error{
+    border-color:var(--danger);
+  }
+  .field-error-msg{
+    font-size:12px;
+    color:var(--danger);
+  }
+  .field textarea{
+    resize:vertical;
+    min-height:60px;
+  }
+  .toast{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:var(--text);
+    color:#fff;
+    padding:10px 16px;
+    border-radius:8px;
+    font-size:13px;
+    opacity:0;
+    transform:translateY(8px);
+    transition:opacity 200ms ease-out, transform 200ms ease-out;
+    z-index:50;
+    pointer-events:none;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+  @media (max-width: 768px){
+    .main-layout{flex-direction:column; height:auto; overflow-y:auto;}
+    .sidebar{width:100%; min-width:0; max-height:40vh;}
+    .field-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>학생 기초조사서 폼</h1>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" id="export-btn" data-testid="export-btn">내보내기</button>
+      <button class="btn btn-secondary" id="import-btn" data-testid="import-btn">가져오기</button>
+      <input type="file" id="import-file" accept="application/json" style="display:none;">
+    </div>
+  </div>
+  <div class="main-layout">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <input type="text" class="search-input" id="search-input" data-testid="search-input" placeholder="이름으로 검색">
+        <button class="btn btn-primary btn-block" id="add-student-btn" data-testid="add-student-btn">+ 학생 추가</button>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" data-testid="filter-all">전체</button>
+          <button class="filter-tab" data-filter="complete" data-testid="filter-complete">완료</button>
+          <button class="filter-tab" data-filter="incomplete" data-testid="filter-incomplete">미작성</button>
+        </div>
+      </div>
+      <div class="student-list" id="student-list" data-testid="student-list"></div>
+    </div>
+    <div class="main-panel" id="main-panel" data-testid="main-panel"></div>
+  </div>
+</div>
+<div class="toast" id="toast" data-testid="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "student-survey-app-data";
+
+  var REQUIRED_FIELDS = ["name", "number", "guardianName", "guardianPhone"];
+
+  var FIELD_DEFS = [
+    { section: "basic", title: "기본 정보", fields: [
+      { key: "name", label: "이름", type: "text", required: true },
+      { key: "number", label: "번호", type: "text", required: true },
+      { key: "birth", label: "생년월일", type: "date", required: false },
+      { key: "gender", label: "성별", type: "select", options: ["", "남", "여"], required: false }
+    ]},
+    { section: "family", title: "가족 관계", fields: [
+      { key: "guardianName", label: "보호자 이름", type: "text", required: true },
+      { key: "guardianRelation", label: "관계", type: "select", options: ["", "부", "모", "기타"], required: false },
+      { key: "guardianPhone", label: "비상연락처", type: "text", required: true },
+      { key: "guardianPhone2", label: "비상연락처 2", type: "text", required: false }
+    ]},
+    { section: "home", title: "가정 상황", fields: [
+      { key: "siblings", label: "형제자매", type: "text", required: false },
+      { key: "familyMembers", label: "함께 사는 가족", type: "text", required: false, full: true }
+    ]},
+    { section: "health", title: "건강/특이사항", fields: [
+      { key: "health", label: "알레르기/건강 특이사항", type: "textarea", required: false, full: true },
+      { key: "medication", label: "복용약", type: "text", required: false, full: true }
+    ]},
+    { section: "personality", title: "성격·흥미", fields: [
+      { key: "favoriteSubject", label: "좋아하는 과목", type: "text", required: false },
+      { key: "hobby", label: "취미", type: "text", required: false },
+      { key: "dream", label: "장래희망", type: "text", required: false },
+      { key: "personality", label: "성격", type: "textarea", required: false, full: true }
+    ]},
+    { section: "commute", title: "등하교 방법", fields: [
+      { key: "commute", label: "등하교 방법", type: "select", options: ["", "도보", "차량(자가용)", "버스", "기타"], required: false, full: true }
+    ]}
+  ];
+
+  var state = {
+    students: [],
+    selectedId: null,
+    filter: "all",
+    searchTerm: ""
+  };
+
+  function uid(){
+    return "student_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        state.students = parsed.students || [];
+      }
+    } catch (e) {
+      state.students = [];
+    }
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ students: state.students }));
+  }
+
+  function emptyStudent(overrides){
+    var s = {
+      id: uid(),
+      name: "", number: "", birth: "", gender: "",
+      guardianName: "", guardianRelation: "", guardianPhone: "", guardianPhone2: "",
+      siblings: "", familyMembers: "",
+      health: "", medication: "",
+      favoriteSubject: "", hobby: "", dream: "", personality: "",
+      commute: "",
+      updatedAt: new Date().toISOString()
+    };
+    if (overrides) {
+      for (var k in overrides) { s[k] = overrides[k]; }
+    }
+    return s;
+  }
+
+  function computeProgress(student){
+    var allFields = [];
+    FIELD_DEFS.forEach(function(sec){
+      sec.fields.forEach(function(f){ allFields.push(f.key); });
+    });
+    var filled = allFields.filter(function(key){
+      var v = student[key];
+      return v !== undefined && v !== null && String(v).trim() !== "";
+    });
+    return Math.round((filled.length / allFields.length) * 100);
+  }
+
+  function isComplete(student){
+    return REQUIRED_FIELDS.every(function(key){
+      return student[key] && String(student[key]).trim() !== "";
+    });
+  }
+
+  function showToast(message){
+    var toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(function(){
+      toast.classList.remove("show");
+    }, 1600);
+  }
+
+  function escapeHtml(str){
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getFilteredStudents(){
+    var list = state.students.slice();
+    if (state.searchTerm) {
+      var term = state.searchTerm.toLowerCase();
+      list = list.filter(function(s){
+        return (s.name || "").toLowerCase().indexOf(term) !== -1;
+      });
+    }
+    if (state.filter === "complete") {
+      list = list.filter(function(s){ return isComplete(s); });
+    } else if (state.filter === "incomplete") {
+      list = list.filter(function(s){ return !isComplete(s); });
+    }
+    return list;
+  }
+
+  function renderStudentList(){
+    var container = document.getElementById("student-list");
+    var list = getFilteredStudents();
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-list" data-testid="empty-list">학생이 없습니다.</div>';
+      return;
+    }
+
+    var html = list.map(function(s){
+      var selected = s.id === state.selectedId ? " selected" : "";
+      var complete = isComplete(s);
+      var badgeClass = complete ? "badge-complete" : "badge-incomplete";
+      var badgeText = complete ? "완료" : "미작성";
+      return (
+        '<div class="student-card' + selected + '" data-testid="student-card-' + s.id + '" data-id="' + s.id + '">' +
+          '<div class="student-card-info">' +
+            '<span class="student-card-name" data-testid="student-name-' + s.id + '">' + escapeHtml(s.name || "(이름 없음)") + '</span>' +
+            '<span class="student-card-number">번호 ' + escapeHtml(s.number || "-") + '</span>' +
+          '</div>' +
+          '<span class="badge ' + badgeClass + '" data-testid="progress-badge-' + s.id + '">' + badgeText + '</span>' +
+        '</div>'
+      );
+    }).join("");
+
+    container.innerHTML = html;
+
+    container.querySelectorAll(".student-card").forEach(function(card){
+      card.addEventListener("click", function(){
+        selectStudent(card.getAttribute("data-id"));
+      });
+    });
+  }
+
+  function renderMainPanel(){
+    var panel = document.getElementById("main-panel");
+    var student = state.students.find(function(s){ return s.id === state.selectedId; });
+
+    if (!student) {
+      panel.innerHTML =
+        '<div class="empty-state" data-testid="empty-state">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12z"/><path d="M4 21.8c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>' +
+          '<p>왼쪽에서 학생을 선택하거나 새 학생을 추가하세요.</p>' +
+        '</div>';
+      return;
+    }
+
+    var progress = computeProgress(student);
+
+    var sectionsHtml = FIELD_DEFS.map(function(sec){
+      var fieldsHtml = sec.fields.map(function(f){
+        var value = student[f.key] || "";
+        var fullClass = f.full ? " full" : "";
+        var errorClass = "";
+        var errorMsg = "";
+        var inputHtml = "";
+
+        if (f.type === "select") {
+          var optionsHtml = f.options.map(function(opt){
+            var sel = opt === value ? " selected" : "";
+            return '<option value="' + escapeHtml(opt) + '"' + sel + '>' + (opt || "선택 안 함") + '</option>';
+          }).join("");
+          inputHtml = '<select data-testid="field-' + f.key + '" data-field="' + f.key + '" id="field-' + f.key + '">' + optionsHtml + '</select>';
+        } else if (f.type === "textarea") {
+          inputHtml = '<textarea data-testid="field-' + f.key + '" data-field="' + f.key + '" id="field-' + f.key + '">' + escapeHtml(value) + '</textarea>';
+        } else {
+          inputHtml = '<input type="' + f.type + '" data-testid="field-' + f.key + '" data-field="' + f.key + '" id="field-' + f.key + '" value="' + escapeHtml(value) + '">';
+        }
+
+        return (
+          '<div class="field' + fullClass + '">' +
+            '<label for="field-' + f.key + '">' + f.label + (f.required ? " *" : "") + '</label>' +
+            inputHtml +
+            '<span class="field-error-msg" data-testid="error-' + f.key + '" style="display:none;">필수 입력 항목입니다.</span>' +
+          '</div>'
+        );
+      }).join("");
+
+      return (
+        '<div class="section-card" data-testid="section-' + sec.section + '">' +
+          '<h3>' + sec.title + '</h3>' +
+          '<div class="field-grid">' + fieldsHtml + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    panel.innerHTML =
+      '<div class="form-header">' +
+        '<div class="form-header-left">' +
+          '<h2 data-testid="form-title">' + escapeHtml(student.name || "새 학생") + '</h2>' +
+          '<div class="progress-track"><div class="progress-fill" data-testid="progress-fill" style="width:' + progress + '%;"></div></div>' +
+          '<span data-testid="progress-text" style="font-size:12px;color:var(--text-secondary);">' + progress + '%</span>' +
+        '</div>' +
+        '<div class="form-actions">' +
+          '<button class="btn btn-primary" id="save-btn" data-testid="save-btn">저장</button>' +
+          '<button class="btn btn-danger" id="delete-btn" data-testid="delete-btn">삭제</button>' +
+        '</div>' +
+      '</div>' +
+      sectionsHtml;
+
+    document.getElementById("save-btn").addEventListener("click", function(){
+      saveCurrentForm();
+    });
+    document.getElementById("delete-btn").addEventListener("click", function(){
+      var ok = window.confirm("정말로 " + (student.name || "이 학생") + " 학생의 조사서를 삭제하시겠습니까?");
+      if (ok) {
+        deleteStudent(student.id);
+      }
+    });
+  }
+
+  function collectFormData(){
+    var data = {};
+    FIELD_DEFS.forEach(function(sec){
+      sec.fields.forEach(function(f){
+        var el = document.querySelector('[data-field="' + f.key + '"]');
+        if (el) { data[f.key] = el.value; }
+      });
+    });
+    return data;
+  }
+
+  function validateFormData(data){
+    var errors = [];
+    REQUIRED_FIELDS.forEach(function(key){
+      if (!data[key] || String(data[key]).trim() === "") {
+        errors.push(key);
+      }
+    });
+    return errors;
+  }
+
+  function saveCurrentForm(){
+    var student = state.students.find(function(s){ return s.id === state.selectedId; });
+    if (!student) { return; }
+
+    var data = collectFormData();
+    var errors = validateFormData(data);
+
+    FIELD_DEFS.forEach(function(sec){
+      sec.fields.forEach(function(f){
+        var el = document.querySelector('[data-field="' + f.key + '"]');
+        var errEl = document.querySelector('[data-testid="error-' + f.key + '"]');
+        if (!el) { return; }
+        var hasError = errors.indexOf(f.key) !== -1;
+        el.classList.toggle("field-error", hasError);
+        if (errEl) { errEl.style.display = hasError ? "block" : "none"; }
+      });
+    });
+
+    if (errors.length > 0) {
+      showToast("필수 항목을 입력해주세요.");
+      return;
+    }
+
+    for (var key in data) { student[key] = data[key]; }
+    student.updatedAt = new Date().toISOString();
+    saveState();
+    renderStudentList();
+    renderMainPanel();
+    showToast("저장되었습니다.");
+  }
+
+  function selectStudent(id){
+    state.selectedId = id;
+    renderStudentList();
+    renderMainPanel();
+  }
+
+  function addStudent(overrides){
+    var student = emptyStudent(overrides);
+    state.students.push(student);
+    state.selectedId = student.id;
+    saveState();
+    renderStudentList();
+    renderMainPanel();
+    return student;
+  }
+
+  function deleteStudent(id){
+    state.students = state.students.filter(function(s){ return s.id !== id; });
+    if (state.selectedId === id) {
+      state.selectedId = null;
+    }
+    saveState();
+    renderStudentList();
+    renderMainPanel();
+    showToast("삭제되었습니다.");
+  }
+
+  function exportData(){
+    var dataStr = JSON.stringify({ students: state.students }, null, 2);
+    var blob = new Blob([dataStr], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "student-survey-export.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("내보내기 완료");
+  }
+
+  function importData(file){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try {
+        var parsed = JSON.parse(e.target.result);
+        if (parsed && Array.isArray(parsed.students)) {
+          state.students = parsed.students;
+          state.selectedId = null;
+          saveState();
+          renderStudentList();
+          renderMainPanel();
+          showToast("가져오기 완료");
+        } else {
+          showToast("올바른 형식의 파일이 아닙니다.");
+        }
+      } catch (err) {
+        showToast("파일을 읽을 수 없습니다.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function bindTopLevelEvents(){
+    document.getElementById("add-student-btn").addEventListener("click", function(){
+      addStudent();
+    });
+
+    document.getElementById("search-input").addEventListener("input", function(e){
+      state.searchTerm = e.target.value;
+      renderStudentList();
+    });
+
+    document.querySelectorAll(".filter-tab").forEach(function(tab){
+      tab.addEventListener("click", function(){
+        document.querySelectorAll(".filter-tab").forEach(function(t){ t.classList.remove("active"); });
+        tab.classList.add("active");
+        state.filter = tab.getAttribute("data-filter");
+        renderStudentList();
+      });
+    });
+
+    document.getElementById("export-btn").addEventListener("click", function(){
+      exportData();
+    });
+
+    document.getElementById("import-btn").addEventListener("click", function(){
+      document.getElementById("import-file").click();
+    });
+
+    document.getElementById("import-file").addEventListener("change", function(e){
+      var file = e.target.files[0];
+      if (file) { importData(file); }
+      e.target.value = "";
+    });
+  }
+
+  function init(){
+    loadState();
+    bindTopLevelEvents();
+    renderStudentList();
+    renderMainPanel();
+  }
+
+  window.__addStudent = addStudent;
+  window.__selectStudent = selectStudent;
+  window.__deleteStudent = deleteStudent;
+  window.__getState = function(){ return JSON.parse(JSON.stringify(state)); };
+  window.__saveCurrentForm = saveCurrentForm;
+  window.__setFilter = function(filter){
+    state.filter = filter;
+    document.querySelectorAll(".filter-tab").forEach(function(t){
+      t.classList.toggle("active", t.getAttribute("data-filter") === filter);
+    });
+    renderStudentList();
+  };
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>

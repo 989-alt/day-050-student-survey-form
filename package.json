@@ -1,0 +1,13 @@
+{
+  "name": "day-050-student-survey-form",
+  "version": "1.0.0",
+  "description": "학생 기초조사서 폼 - 초등 3~6학년 담임 교사용 단일 HTML 웹앱",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "http-server": "^14.1.1"
+  }
+}
